@@ -46,12 +46,12 @@ All reproducible bugs found in this pass are fixed: **0 remain open**. The **52 
 
 ## Install
 
-Download the APK from the [latest release](https://github.com/luigiilgufoToPo21/OuterTune/releases/tag/v0.10.2-b1-rinascita).
+Download the APK directly: [OuterTune-0.10.2-b1-core-universal-debug-71.apk](https://github.com/luigiilgufoToPo21/OuterTune/raw/assets/v0.10.2-b1-rinascita/OuterTune-0.10.2-b1-core-universal-debug-71.apk). See also the [release page](https://github.com/luigiilgufoToPo21/OuterTune/releases/tag/v0.10.2-b1-rinascita).
 
 > [!WARNING]
 > This is a **debug APK**, signed with a debug key. It is for testing, not a store release. The package is `com.dd3boh.outertune.debug` and the version is `0.10.2-b1` (versionCode 71).
 
-1. Download `OuterTune-0.10.2-b1-core-universal-debug-71.apk` on your phone.
+1. Download `OuterTune-0.10.2-b1-core-universal-debug-71.apk` on your phone from the direct link above.
 2. If the previous **lite debug** app is installed (`com.dd3boh.outertune.debug`), uninstall it first. It has a higher versionCode and a different database version, so it cannot be upgraded in place.
 3. Enable **Install unknown apps** for your browser or file manager.
 4. Install the APK and open **OuterTune Debug**.
