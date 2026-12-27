@@ -67,6 +67,8 @@ import com.dd3boh.outertune.MainActivity
 import com.dd3boh.outertune.R
 import com.dd3boh.outertune.constants.AudioDecoderKey
 import com.dd3boh.outertune.constants.AudioGaplessOffloadKey
+import com.dd3boh.outertune.constants.AudioQuality
+import com.dd3boh.outertune.constants.AudioQualityKey
 import com.dd3boh.outertune.constants.AudioNormalizationKey
 import com.dd3boh.outertune.constants.AudioOffloadKey
 import com.dd3boh.outertune.constants.ENABLE_FFMETADATAEX
@@ -102,7 +104,10 @@ import com.dd3boh.outertune.models.toMediaMetadata
 import com.dd3boh.outertune.playback.queues.ListQueue
 import com.dd3boh.outertune.playback.queues.Queue
 import com.dd3boh.outertune.utils.CoilBitmapLoader
+import com.dd3boh.outertune.extensions.toEnum
+import com.dd3boh.outertune.utils.YTPlayerUtils
 import com.dd3boh.outertune.utils.dataStore
+import com.dd3boh.outertune.utils.get
 import com.dd3boh.outertune.utils.get
 import com.dd3boh.outertune.utils.playerCoroutine
 import com.dd3boh.outertune.utils.reportException
@@ -609,11 +614,33 @@ class MusicService : MediaLibraryService(),
                 return@Factory dataSpec
             }
 
-            throw PlaybackException(
-                "No datasource for song",
-                Throwable(),
-                PlaybackException.ERROR_CODE_IO_UNSPECIFIED
-            )
+            // Experimental YouTube Music live streaming: resolve the stream URL on demand
+            val audioQuality = dataStore.get(AudioQualityKey, AudioQuality.AUTO.name).toEnum(AudioQuality.AUTO)
+            val playbackData = runBlocking(Dispatchers.IO) {
+                YTPlayerUtils.playerResponseForPlayback(
+                    videoId = mediaId,
+                    audioQuality = audioQuality,
+                    connectivityManager = getSystemService(ConnectivityManager::class.java)!!
+                )
+            }.getOrElse { e ->
+                throw PlaybackException(
+                    "Could not resolve YouTube stream: ${e.message}",
+                    e,
+                    PlaybackException.ERROR_CODE_REMOTE_ERROR
+                )
+            }
+            val now = System.currentTimeMillis()
+            val cached = songUrlCache[mediaId]
+            val streamUrl = if (cached != null && cached.second > now) {
+                cached.first
+            } else {
+                playbackData.streamUrl.also {
+                    // expire the cached URL one minute early
+                    songUrlCache[mediaId] = it to (now + playbackData.streamExpiresInSeconds * 1000L - 60_000L)
+                }
+            }
+            Log.d(TAG, "PLAYING: YouTube Music stream for $mediaId")
+            return@Factory dataSpec.withUri(streamUrl.toUri())
         }
     }
 
