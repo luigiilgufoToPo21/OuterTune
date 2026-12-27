@@ -650,7 +650,16 @@ fun LocalPlaylistScreen(
                 },
                 onDeselectAll = { selection.clear() },
                 menuState = menuState,
-                onDismiss = onExitSelectionMode
+                onDismiss = onExitSelectionMode,
+                onRemoveFromPlaylist = {
+                    val playlistId = playlistWithSongs.first?.playlist?.id
+                    val songIds = selection.toList()
+                    if (playlistId != null && songIds.isNotEmpty()) {
+                        database.transaction {
+                            removeSongsFromPlaylist(playlistId, songIds)
+                        }
+                    }
+                }
             )
         }
         SnackbarHost(
