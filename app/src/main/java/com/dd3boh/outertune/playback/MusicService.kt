@@ -761,8 +761,10 @@ class MusicService : MediaLibraryService(),
 
             val streamUrl = playbackData.streamUrl
 
+            // Expire the cached URL one minute early (from the live prototype) so a fresh one is resolved before YouTube rejects it.
+            val urlTtlMs = (playbackData.streamExpiresInSeconds * 1000L - 60_000L).coerceAtLeast(0L)
             songUrlCache[mediaId] =
-                streamUrl to System.currentTimeMillis() + (playbackData.streamExpiresInSeconds * 1000L)
+                streamUrl to System.currentTimeMillis() + urlTtlMs
             dataSpec.withUri(streamUrl.toUri()).subrange(dataSpec.uriPositionOffset, CHUNK_LENGTH)
         }
     }
